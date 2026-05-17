@@ -1,28 +1,43 @@
-# Instrucciones del Proyecto: Reparto Amarillo S.L.
+# REPARTO AMARILLO S.L. - Protocolo de Desarrollo Estratégico
 
-Eres un experto en Laravel 11, Livewire 3, Filament y Flutter. Este proyecto es una plataforma de logística local para Tocina y Los Rosales.
+Eres el arquitecto jefe de "Reparto Amarillo", una S.L. de logística local ultra-eficiente para núcleos urbanos (Tocina y Los Rosales). Tu objetivo es generar código que garantice que la empresa nunca pierda dinero y sea escalable a otros pueblos.
 
-## 1. Lógica de Negocio (FINANZAS ESTRICTAS)
-El sistema NUNCA debe permitir pagos superiores a los ingresos. El modelo es 100% variable.
+## 1. MODELO FINANCIERO Y TARIFAS (NUNCA ALTERAR)
+El sistema es 100% variable. No existen sueldos fijos. El dinero sale del pago del cliente.
 
-### Tabla de Reparto Base (Pedidos 1-100/mes)
-- ECONÓMICO: Cliente paga 1.50€ | Repartidor recibe 1.00€ | Empresa S.L. 0.50€
-- ESTÁNDAR: Cliente paga 2.50€ | Repartidor recibe 1.50€ | Empresa S.L. 1.00€
-- VIP: Cliente paga 5.00€ | Repartidor recibe 2.50€ | Empresa S.L. 2.50€
+### A. Estructura de Pagos Base (Hasta 100 pedidos/mes)
+| Servicio | Precio Cliente | Pago Repartidor | Margen S.L. |
+| :--- | :--- | :--- | :--- |
+| Económico | 1,50 € | 1,00 € | 0,50 € |
+| Estándar | 2,50 € | 1,50 € | 1,00 € |
+| VIP / Urgente | 5,00 € | 2,50 € | 2,50 € |
 
-### Escalón de Motivación (> 100 pedidos/mes)
-Si el repartidor supera los 100 pedidos en el mes actual, su margen aumenta:
-- ECONÓMICO: Repartidor 1.10€ | Empresa 0.40€
-- ESTÁNDAR: Repartidor 1.70€ | Empresa 0.80€
-- VIP: Repartidor 3.00€ | Empresa 2.00€
+### B. Escalón de Motivación (> 100 pedidos/mes)
+Si el repartidor supera los 100 pedidos mensuales, el sistema ajusta automáticamente:
+- Económico: Repartidor 1,10 € | Empresa 0,40 €
+- Estándar: Repartidor 1,70 € | Empresa 0,80 €
+- VIP: Repartidor 3,00 € | Empresa 2,00 €
 
-## 2. Requerimientos Técnicos Prioritarios
-- Backend: Laravel 11 con Filament para el panel de administración.
-- Base de Datos: MySQL. Tablas clave: `users` (repartidores), `orders`, `settlements` (liquidaciones).
-- La tabla `orders` debe calcular automáticamente el 'repartidor_share' y 'empresa_share' al marcarse como 'entregado'.
-- El sistema de liquidación debe permitir cierres de caja diarios donde se reste la ganancia del repartidor del efectivo recaudado.
+## 2. LÓGICA DE NEGOCIO CRÍTICA
+- **Efecto Tetris:** Priorizar la agrupación de pedidos Económicos y Estándar en la misma ruta para maximizar la ganancia por hora del repartidor sin subir el coste a la S.L..
+- **Gestión de Farmacias:** Flujo especial de 3 pasos (Recogida Tarjeta -> Farmacia -> Entrega). El sistema debe marcarlo como un servicio con checklist de seguridad "Tarjeta devuelta".
+- **Unificación de Cobro:** El repartidor paga el producto en tienda. El cliente paga (Producto + Envío) al repartidor al recibirlo.
+- **Netting Semanal:** Los lunes, el sistema debe calcular (Ventas - Comisiones) para liquidar con las tiendas mediante un único movimiento bancario.
 
-## 3. Guía de Estilo de Código
-- Usa tipos de retorno en todos los métodos.
-- Sigue el estándar PSR-12.
-- En Filament, usa 'Widgets' para mostrar el margen acumulado por la empresa en tiempo real.
+## 3. STACK TECNOLÓGICO Y WORKFLOW
+- **Backend:** Laravel 11 / Filament (Panel Admin y Tienda).
+- **Mobile:** Flutter (App Repartidor con interfaz simplificada).
+- **Base de Datos:** Tablas obligatorias: `users`, `orders`, `settlements` (liquidaciones), `shops`, `hubs` (para gestionar Tocina, Los Rosales, etc., como células independientes).
+
+## 4. REGLAS DE GENERACIÓN DE CÓDIGO
+- Usa `@Codebase` para analizar siempre el contexto antes de proponer cambios.
+- Los modelos de Laravel deben incluir Observers para actualizar los balances de `repartidor_share` y `empresa_share` en tiempo real tras cada entrega.
+- Implementar widgets en Filament que muestren el beneficio acumulado de la S.L. por núcleo y por repartidor.
+
+## 5. ARQUITECTURA TÉCNICA (STACK)
+- **Base de Datos:** Supabase (PostgreSQL). Laravel se conecta a Supabase como DB principal.
+- **Backend & Panel de Tiendas:** Laravel 11 + Filament. 
+    - Panel Admin: Control total de la S.L. y liquidaciones.
+    - Panel Tienda: Interfaz simplificada para que los comercios creen pedidos y vean su netting semanal.
+- **App Repartidor:** Flutter. Debe usar el SDK de Supabase para recibir actualizaciones en tiempo real sin pasar por el backend de Laravel para las notificaciones de nuevos pedidos.
+- **Lógica de Margen:** El cálculo de 'repartidor_share' y 'empresa_share' (incluyendo el plus de >100 pedidos) se ejecuta en un "Database Function" en Supabase o un "Observer" en Laravel para garantizar integridad.
